@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EA FC 26 Draft Sorteador</title>
+<link rel="icon" href="https://res.cloudinary.com/adidas-app/image/upload/c_limit,h_2532,q_auto:good,w_2532/v1/page-assets/40/cew3rfyp1imizmnzptkc.png">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, sans-serif;
+    background:#121212;
+    color:white;
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    color:#00ff88;
+    margin-bottom:20px;
+}
+
+.controls{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+
+button, select{
+    padding:12px 18px;
+    border:none;
+    border-radius:10px;
+    font-size:1rem;
+}
+
+button{
+    background:#00ff88;
+    color:black;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+.match{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+}
+
+.card{
+    background:#1d1d1d;
+    width:320px;
+    min-height:320px;
+    border-radius:20px;
+    padding:25px;
+    text-align:center;
+    box-shadow:0 0 15px rgba(0,255,136,.15);
+    transition:.3s;
+}
+
+.card.reveal{
+    animation:reveal .5s ease;
+}
+
+@keyframes reveal{
+    0%{
+        transform:scale(.7);
+        opacity:0;
+    }
+    100%{
+        transform:scale(1);
+        opacity:1;
+    }
+}
+
+.card img{
+    width:120px;
+    height:120px;
+    object-fit:contain;
+}
+
+.name{
+    margin-top:15px;
+    font-size:1.4rem;
+    font-weight:bold;
+}
+
+.ovr{
+    margin-top:10px;
+    color:#00ff88;
+    font-size:1.2rem;
+}
+
+.vs{
+    font-size:3rem;
+    color:#00ff88;
+    font-weight:bold;
+}
+
+.shuffle{
+    opacity:.5;
+}
+
+.history{
+    margin-top:40px;
+}
+
+.history h2{
+    margin-bottom:10px;
+}
+
+.history ul{
+    list-style:none;
+}
+
+.history li{
+    background:#1d1d1d;
+    padding:10px;
+    margin-bottom:8px;
+    border-radius:8px;
+}
+
+@media(max-width:768px){
+    .card{
+        width:100%;
+        max-width:350px;
+    }
+
+    .vs{
+        width:100%;
+        text-align:center;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>🎮 EA FC 26 Draft Sorteador</h1>
+
+<div class="controls">
+
+<select id="modo">
+    <option value="livre">🎲 Livre</option>
+    <option value="balanceado">⚖️ Balanceado (±2 OVR)</option>
+</select>
+
+<button onclick="sortearConfronto()">
+    Sortear Confronto
+</button>
+
+</div>
+
+<div class="match">
+
+<div class="card" id="card1">
+    <img id="img1">
+    <div class="name" id="name1">?</div>
+    <div class="ovr" id="ovr1"></div>
+</div>
+
+<div class="vs">VS</div>
+
+<div class="card" id="card2">
+    <img id="img2">
+    <div class="name" id="name2">?</div>
+    <div class="ovr" id="ovr2"></div>
+</div>
+
+</div>
+
+<div class="history">
+    <h2>📜 Últimos Sorteios</h2>
+    <ul id="history"></ul>
+</div>
+
+</div>
+
+<script>
+
+const placeholder =
+"https://cdn.sofifa.net/teams/243/120.png";
+
+const times = [
+
+{
+ nome:"Real Madrid",
+ ovr:85,
+ escudo:"https://upload.wikimedia.org/wikipedia/en/5/56/Real_Madrid_CF.svg"
+},
+{
+ nome:"Barcelona",
+ ovr:85,
+ escudo:"https://upload.wikimedia.org/wikipedia/en/4/47/FC_Barcelona_%28crest%29.svg"
+},
+{
+ nome:"Paris Saint-Germain",
+ ovr:85,
+ escudo:"https://upload.wikimedia.org/wikipedia/en/a/a7/Paris_Saint-Germain_F.C..svg"
+},
+{
+ nome:"Arsenal",
+ ovr:84,
+ escudo:"https://upload.wikimedia.org/wikipedia/en/5/53/Arsenal_FC.svg"
+},
+{
+ nome:"Liverpool",
+ ovr:84,
+ escudo:"https://upload.wikimedia.org/wikipedia/en/0/0c/Liverpool_FC.svg"
+},
+{
+ nome:"Manchester City",
+ ovr:84,
+ escudo:"https://upload.wikimedia.org/wikipedia/en/e/eb/Manchester_City_FC_badge.svg"
+},
+{
+ nome:"Bayern Munich",
+ ovr:84,
+ escudo:"https://upload.wikimedia.org/wikipedia/commons/1/1f/FC_Bayern_M%C3%BCnchen_logo_%282017%29.svg"
+},
+{
+ nome:"Chelsea",
+ ovr:81,
+ escudo:"https://upload.wikimedia.org/wikipedia/en/c/cc/Chelsea_FC.svg"
+},
+{
+ nome:"Manchester United",
+ ovr:80,
+ escudo:"https://upload.wikimedia.org/wikipedia/en/7/7a/Manchester_United_FC_crest.svg"
+},
+{
+ nome:"Juventus",
+ ovr:80,
+ escudo:"https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Juventus_FC_-_logo_black_%28Italy%2C_2020%29.svg/120px-Juventus_FC_-_logo_black_%28Italy%2C_2020%29.svg.png"
+},
+{
+ nome:"Inter Milan",
+ ovr:80,
+ escudo:"https://upload.wikimedia.org/wikipedia/commons/0/05/FC_Internazionale_Milano_2021.svg"
+},
+{
+ nome:"AC Milan",
+ ovr:80,
+ escudo:"https://upload.wikimedia.org/wikipedia/commons/d/d0/Logo_of_AC_Milan.svg"
+},
+{
+ nome:"Ajax",
+ ovr:76,
+ escudo:"https://upload.wikimedia.org/wikipedia/en/7/79/Ajax_Amsterdam.svg"
+},
+{
+ nome:"PSV Eindhoven",
+ ovr:76,
+ escudo:"https://upload.wikimedia.org/wikipedia/en/0/05/PSV_Eindhoven.svg"
+}
+
+];
+
+function randomTeam(){
+    return times[Math.floor(Math.random()*times.length)];
+}
+
+function showCard(id, team){
+
+document.getElementById("img"+id).src = team.escudo;
+document.getElementById("name"+id).textContent = team.nome;
+document.getElementById("ovr"+id).textContent = "OVR " + team.ovr;
+
+const card = document.getElementById("card"+id);
+
+card.classList.remove("reveal");
+void card.offsetWidth;
+card.classList.add("reveal");
+}
+
+function addHistory(a,b){
+
+const li = document.createElement("li");
+
+li.textContent =
+`${a.nome} (${a.ovr}) x ${b.nome} (${b.ovr})`;
+
+const history =
+document.getElementById("history");
+
+history.prepend(li);
+
+while(history.children.length > 10){
+    history.removeChild(history.lastChild);
+}
+}
+
+async function sortearConfronto(){
+
+const modo =
+document.getElementById("modo").value;
+
+for(let i=0;i<20;i++){
+
+showCard(1, randomTeam());
+showCard(2, randomTeam());
+
+await new Promise(r => setTimeout(r,100));
+}
+
+let time1;
+let time2;
+
+if(modo === "livre"){
+
+time1 = randomTeam();
+
+do{
+time2 = randomTeam();
+}
+while(time2.nome === time1.nome);
+
+}else{
+
+let valido = false;
+
+while(!valido){
+
+time1 = randomTeam();
+
+do{
+time2 = randomTeam();
+}
+while(time2.nome === time1.nome);
+
+if(Math.abs(time1.ovr - time2.ovr) <= 2){
+valido = true;
+}
+}
+}
+
+showCard(1,time1);
+showCard(2,time2);
+
+addHistory(time1,time2);
+}
+
+sortearConfronto();
+
+</script>
+
+</body>
+</html>
